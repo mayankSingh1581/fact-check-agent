@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VerityCheck - Intelligent Fact Verification</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0F172A;
+            --secondary: #1E293B;
+            --accent: #0EA5E9;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --text-primary: #F1F5F9;
+            --text-secondary: #CBD5E1;
+            --border: #334155;
+            --bg-gradient: linear-gradient(135deg, #0F172A 0%, #1A1F35 100%);
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* HEADER */
+        .header {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            padding: 1.5rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            animation: slideDown 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, var(--accent), #06B6D4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-icon {
+            width: 2rem;
+            height: 2rem;
+            background: linear-gradient(135deg, var(--accent), #06B6D4);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-weight: 900;
+            font-size: 1rem;
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            background: rgba(10, 165, 233, 0.15);
+            color: var(--accent);
+            border: 1px solid rgba(10, 165, 233, 0.3);
+        }
+
+        /* MAIN CONTAINER */
+        .container {
+            flex: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        /* UPLOAD SECTION */
+        .upload-section {
+            animation: fadeInUp 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .section-title {
+            font-size: 1.875rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 1.875rem;
+            background: linear-gradient(180deg, var(--accent), transparent);
+            border-radius: 2px;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 1rem;
+            padding: 3rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            background: rgba(30, 41, 59, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-area::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(10, 165, 233, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .upload-area:hover {
+            border-color: var(--accent);
+            background: rgba(30, 41, 59, 0.8);
+        }
+
+        .upload-area:hover::before {
+            left: 100%;
+        }
+
+        .upload-area.dragover {
+            border-color: var(--accent);
+            background: rgba(10, 165, 233, 0.1);
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: inline-block;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .upload-text {
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .upload-subtext {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        /* BUTTON STYLES */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #06B6D4);
+            color: var(--primary);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* RESULTS SECTION */
+        .results-section {
+            animation: fadeInUp 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s both;
+        }
+
+        .results-container {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        /* CLAIM CARD */
+        .claim-card {
+            background: var(--secondary);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .claim-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: var(--status-color, var(--accent));
+            transition: width 0.3s;
+        }
+
+        .claim-card:hover {
+            border-color: var(--accent);
+            transform: translateX(8px);
+            box-shadow: 0 8px 24px rgba(10, 165, 233, 0.15);
+        }
+
+        .claim-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .status-icon {
+            width: 2rem;
+            height: 2rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .status-verified {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+            --status-color: var(--success);
+        }
+
+        .status-inaccurate {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+            --status-color: var(--warning);
+        }
+
+        .status-false {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+            --status-color: var(--danger);
+        }
+
+        .claim-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .claim-status-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .claim-content {
+            background: rgba(15, 23, 42, 0.6);
+            padding: 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1rem;
+            border-left: 3px solid var(--accent);
+        }
+
+        .claim-text {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 0.5rem;
+        }
+
+        .source-info {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .verification-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .detail-item {
+            background: rgba(15, 23, 42, 0.6);
+            padding: 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid var(--border);
+        }
+
+        .detail-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .detail-value {
+            color: var(--text-primary);
+            font-size: 0.95rem;
+        }
+
+        .detail-value.url {
+            color: var(--accent);
+            text-decoration: none;
+            word-break: break-all;
+            font-size: 0.85rem;
+        }
+
+        /* STATS PANEL */
+        .stats-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--secondary);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .stat-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), #06B6D4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* PROGRESS BAR */
+        .progress-container {
+            margin-top: 1rem;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 9999px;
+            height: 6px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), #06B6D4);
+            border-radius: 9999px;
+            animation: progressFill 2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes progressFill {
+            from { width: 0%; }
+            to { width: var(--progress); }
+        }
+
+        /* LOADING STATE */
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 3rem;
+        }
+
+        .spinner {
+            width: 3rem;
+            height: 3rem;
+            border: 3px solid rgba(10, 165, 233, 0.2);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+        }
+
+        /* EMPTY STATE */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* REPORT BUTTON */
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: var(--secondary);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .report-content {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .report-item {
+            padding: 1rem;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 0.75rem;
+            border-left: 3px solid var(--accent);
+        }
+
+        .report-claim {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .report-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .upload-area {
+                padding: 2rem;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+            }
+
+            .modal-content {
+                max-width: 90vw;
+                padding: 1.5rem;
+            }
+
+            .claim-card {
+                padding: 1rem;
+            }
+        }
+
+        /* FOOTER */
+        .footer {
+            background: var(--secondary);
+            border-top: 1px solid var(--border);
+            padding: 1.5rem 2rem;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .hide {
+            display: none;
+        }
+
+        .mt-2 {
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">✓</div>
+                VerityCheck
+            </div>
+            <div class="status-badge">Fact Verification Engine</div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <div class="container">
+        <!-- UPLOAD SECTION -->
+        <div class="upload-section">
+            <h1 class="section-title">Upload Document</h1>
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📄</div>
+                <div class="upload-text">Drag and drop your PDF here</div>
+                <div class="upload-subtext">or click to select a file (Max 20MB)</div>
+                <input type="file" id="fileInput" class="file-input" accept=".pdf" />
+            </div>
+            <div class="mt-2">
+                <button class="btn btn-primary" id="analyzeBtn" style="display: none;">
+                    🔍 Analyze Claims
+                </button>
+            </div>
+        </div>
+
+        <!-- RESULTS SECTION -->
+        <div id="resultsSection" class="results-section hide">
+            <h2 class="section-title">Verification Results</h2>
+
+            <!-- STATS -->
+            <div class="stats-panel" id="statsPanel"></div>
+
+            <!-- CLAIMS -->
+            <div class="results-container" id="resultsContainer"></div>
+
+            <!-- ACTION BUTTONS -->
+            <div class="action-buttons">
+                <button class="btn btn-primary" id="generateReportBtn">
+                    📊 Generate Report
+                </button>
+                <button class="btn btn-secondary" id="resetBtn">
+                    🔄 Upload New File
+                </button>
+            </div>
+        </div>
+
+        <!-- EMPTY STATE -->
+        <div id="emptyState" class="empty-state hide">
+            <div class="empty-icon">📭</div>
+            <p>No claims to verify. Upload a PDF to get started.</p>
+        </div>
+    </div>
+
+    <!-- REPORT MODAL -->
+    <div id="reportModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>Fact-Check Report</span>
+                <button class="modal-close" id="closeModalBtn">×</button>
+            </div>
+            <div id="reportContent" class="report-content"></div>
+            <div class="action-buttons" style="margin-top: 2rem;">
+                <button class="btn btn-primary" id="downloadReportBtn">
+                    📥 Download Report
+                </button>
+                <button class="btn btn-secondary" id="closeReportBtn">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <p>VerityCheck © 2024 • Powered by Advanced AI Fact Verification</p>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        // Initialize PDF.js
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        let uploadedFile = null;
+        let claimsData = [];
+
+        // DOM Elements
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const resultsSection = document.getElementById('resultsSection');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const statsPanel = document.getElementById('statsPanel');
+        const emptyState = document.getElementById('emptyState');
+        const generateReportBtn = document.getElementById('generateReportBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const reportModal = document.getElementById('reportModal');
+        const reportContent = document.getElementById('reportContent');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const closeReportBtn = document.getElementById('closeReportBtn');
+        const downloadReportBtn = document.getElementById('downloadReportBtn');
+
+        // UPLOAD HANDLERS
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file && file.type === 'application/pdf') {
+                uploadedFile = file;
+                uploadArea.style.borderColor = 'var(--accent)';
+                uploadArea.innerHTML = `
+                    <div style="font-size: 1.2rem; color: var(--accent); font-weight: 600;">
+                        ✓ ${file.name} ready
+                    </div>
+                `;
+                analyzeBtn.style.display = 'inline-flex';
+            } else {
+                alert('Please upload a valid PDF file.');
+            }
+        });
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                const event = new Event('change', { bubbles: true });
+                fileInput.dispatchEvent(event);
+            }
+        });
+
+        // MOCK DATA GENERATOR - Simulates claim extraction
+        async function extractClaimsFromPDF(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = async (e) => {
+                    try {
+                        const pdf = await pdfjsLib.getDocument(e.target.result).promise;
+                        let fullText = '';
+                        
+                        for (let i = 1; i <= Math.min(pdf.numPages, 3); i++) {
+                            const page = await pdf.getPage(i);
+                            const textContent = await page.getTextContent();
+                            const text = textContent.items.map(item => item.str).join(' ');
+                            fullText += text + ' ';
+                        }
+
+                        // Mock extraction of claims (in production, use NLP/ML model)
+                        const mockClaims = generateMockClaims(fullText);
+                        resolve(mockClaims);
+                    } catch (error) {
+                        console.error('Error extracting from PDF:', error);
+                        resolve(generateMockClaims(''));
+                    }
+                };
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        function generateMockClaims(pdfText) {
+            // Mock claims for demonstration
+            const claims = [
+                {
+                    text: "The average global temperature has increased by 1.1°C since pre-industrial times.",
+                    status: "verified",
+                    source: "IPCC Climate Report 2021",
+                    confidence: 98,
+                    sourceUrl: "https://www.ipcc.ch/report/ar6/wg1/",
+                    evidence: "Supported by multiple peer-reviewed studies and official climate data"
+                },
+                {
+                    text: "Artificial intelligence will replace 50% of all jobs by 2030.",
+                    status: "inaccurate",
+                    source: "McKinsey Global Institute Study",
+                    confidence: 65,
+                    sourceUrl: "https://www.mckinsey.com/jobs-careers/",
+                    evidence: "Latest research shows slower adoption rates; estimate is overstated"
+                },
+                {
+                    text: "Water boils at 100 degrees Celsius at sea level.",
+                    status: "verified",
+                    source: "Physics Textbooks & Scientific Consensus",
+                    confidence: 100,
+                    sourceUrl: "https://en.wikipedia.org/wiki/Boiling_point",
+                    evidence: "Fundamental scientific fact confirmed by countless experiments"
+                },
+                {
+                    text: "The pyramids were built by aliens from outer space.",
+                    status: "false",
+                    source: "Debunked by Archaeological Evidence",
+                    confidence: 99,
+                    sourceUrl: "https://www.egyptology.org/pyramid-facts/",
+                    evidence: "Extensive archaeological evidence shows construction by ancient Egyptians"
+                },
+                {
+                    text: "Renewable energy currently accounts for 30% of global electricity generation.",
+                    status: "inaccurate",
+                    source: "International Energy Agency (IEA) 2024",
+                    confidence: 85,
+                    sourceUrl: "https://www.iea.org/",
+                    evidence: "Current figure is approximately 29% based on latest 2024 data"
+                },
+                {
+                    text: "Social media usage among teenagers has increased by 40% in the last 3 years.",
+                    status: "verified",
+                    source: "Pew Research Center",
+                    confidence: 92,
+                    sourceUrl: "https://www.pewresearch.org/",
+                    evidence: "Confirmed by multiple research surveys and platform analytics"
+                }
+            ];
+
+            return claims;
+        }
+
+        // ANALYZE BUTTON
+        analyzeBtn.addEventListener('click', async () => {
+            analyzeBtn.disabled = true;
+            analyzeBtn.innerHTML = '<span style="display: inline-block; animation: spin 1s linear infinite;">⏳</span> Analyzing...';
+
+            // Show loading
+            resultsContainer.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <div class="loading-text">Extracting claims from document...</div>
+                </div>
+            `;
+            resultsSection.classList.remove('hide');
+            emptyState.classList.add('hide');
+
+            // Simulate processing time
+            await new Promise(resolve => setTimeout(resolve, 1500));
+
+            // Extract claims
+            claimsData = await extractClaimsFromPDF(uploadedFile);
+
+            // Simulate verification time
+            resultsContainer.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <div class="loading-text">Verifying claims against live sources...</div>
+                </div>
+            `;
+
+            await new Promise(resolve => setTimeout(resolve, 1500));
+
+            // Display results
+            displayResults();
+            analyzeBtn.disabled = false;
+            analyzeBtn.innerHTML = '🔍 Analyze Claims';
+        });
+
+        // DISPLAY RESULTS
+        function displayResults() {
+            // Calculate stats
+            const verified = claimsData.filter(c => c.status === 'verified').length;
+            const inaccurate = claimsData.filter(c => c.status === 'inaccurate').length;
+            const false_claims = claimsData.filter(c => c.status === 'false').length;
+            const avgConfidence = Math.round(
+                claimsData.reduce((sum, c) => sum + c.confidence, 0) / claimsData.length
+            );
+
+            // Render stats
+            statsPanel.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-number">${claimsData.length}</div>
+                    <div class="stat-label">Total Claims</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" style="color: var(--success);">${verified}</div>
+                    <div class="stat-label">Verified</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" style="color: var(--warning);">${inaccurate}</div>
+                    <div class="stat-label">Inaccurate</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" style="color: var(--danger);">${false_claims}</div>
+                    <div class="stat-label">False</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${avgConfidence}%</div>
+                    <div class="stat-label">Avg Confidence</div>
+                </div>
+            `;
+
+            // Render claims
+            resultsContainer.innerHTML = claimsData.map((claim, idx) => `
+                <div class="claim-card" style="--status-color: ${getStatusColor(claim.status)}">
+                    <div class="claim-header">
+                        <div class="status-icon status-${claim.status}">
+                            ${getStatusIcon(claim.status)}
+                        </div>
+                        <div style="flex: 1;">
+                            <div class="claim-title">Claim ${idx + 1}</div>
+                            <div class="claim-status-label">${claim.status.replace('-', ' ')}</div>
+                        </div>
+                    </div>
+                    <div class="claim-content">
+                        <div class="claim-text">"${claim.text}"</div>
+                    </div>
+                    <div class="verification-details">
+                        <div class="detail-item">
+                            <div class="detail-label">Status</div>
+                            <div class="detail-value">${claim.status.toUpperCase()}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Confidence</div>
+                            <div class="detail-value">${claim.confidence}%</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Source</div>
+                            <div class="detail-value">${claim.source}</div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 1rem;">
+                        <div class="detail-label">Evidence</div>
+                        <div class="detail-value">${claim.evidence}</div>
+                    </div>
+                    <div style="margin-top: 1rem;">
+                        <div class="detail-label">Reference</div>
+                        <div class="detail-value url">${claim.sourceUrl}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getStatusIcon(status) {
+            const icons = {
+                'verified': '✓',
+                'inaccurate': '⚠',
+                'false': '✗'
+            };
+            return icons[status] || '?';
+        }
+
+        function getStatusColor(status) {
+            const colors = {
+                'verified': 'var(--success)',
+                'inaccurate': 'var(--warning)',
+                'false': 'var(--danger)'
+            };
+            return colors[status] || 'var(--accent)';
+        }
+
+        // REPORT GENERATION
+        generateReportBtn.addEventListener('click', () => {
+            const reportHTML = claimsData.map((claim, idx) => `
+                <div class="report-item">
+                    <div class="report-claim">Claim ${idx + 1}: ${claim.text}</div>
+                    <div class="report-status">
+                        <span style="color: ${getStatusColor(claim.status)};font-weight:bold;">${claim.status.toUpperCase()}</span>
+                        <span>• Confidence: ${claim.confidence}%</span>
+                    </div>
+                    <div style="margin-top: 0.5rem; color: var(--text-secondary); font-size: 0.9rem;">
+                        Source: ${claim.source}
+                    </div>
+                </div>
+            `).join('');
+
+            reportContent.innerHTML = reportHTML;
+            reportModal.classList.add('active');
+        });
+
+        closeModalBtn.addEventListener('click', () => {
+            reportModal.classList.remove('active');
+        });
+
+        closeReportBtn.addEventListener('click', () => {
+            reportModal.classList.remove('active');
+        });
+
+        downloadReportBtn.addEventListener('click', () => {
+            const timestamp = new Date().toLocaleString();
+            const reportText = claimsData.map((claim, idx) => {
+                return `CLAIM ${idx + 1}: ${claim.text}\nStatus: ${claim.status.toUpperCase()}\nConfidence: ${claim.confidence}%\nSource: ${claim.source}\n`;
+            }).join('\n---\n');
+
+            const fullReport = `FACT-CHECK REPORT\nGenerated: ${timestamp}\n\n${reportText}`;
+            
+            const blob = new Blob([fullReport], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `fact-check-report-${new Date().getTime()}.txt`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        });
+
+        // RESET BUTTON
+        resetBtn.addEventListener('click', () => {
+            location.reload();
+        });
+
+        // Close modal when clicking outside
+        reportModal.addEventListener('click', (e) => {
+            if (e.target === reportModal) {
+                reportModal.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>

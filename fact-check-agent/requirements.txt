@@ -1,0 +1,56 @@
+# requirements.txt - Backend API Integration Dependencies
+# For production deployment with real fact-checking APIs
+
+# Core Framework (Optional - for server-side implementation)
+flask==2.3.0
+flask-cors==4.0.0
+python-dotenv==1.0.0
+
+# PDF Processing
+pdfplumber==0.9.0
+PyPDF2==3.0.1
+
+# Natural Language Processing (for claim extraction)
+spacy==3.5.0
+textblob==0.17.1
+
+# API Clients
+google-auth==2.22.0
+google-cloud-language==2.10.1
+requests==2.31.0
+
+# Data Processing
+pandas==2.0.0
+numpy==1.24.0
+
+# Async Processing
+celery==5.3.0
+redis==4.5.0
+
+# Web Search Integration
+serpapi==0.1.0
+google-search-results==2.4.2
+
+# ML Models (Optional - for advanced verification)
+transformers==4.30.0
+torch==2.0.0
+
+# Database (for storing results)
+sqlalchemy==2.0.0
+psycopg2-binary==2.9.0
+
+# Testing
+pytest==7.3.0
+pytest-asyncio==0.21.0
+
+# Deployment
+gunicorn==20.1.0
+whitenoise==6.4.0
+
+# Logging & Monitoring
+sentry-sdk==1.25.0
+
+# Development
+black==23.5.0
+flake8==6.0.0
+mypy==1.3.0
